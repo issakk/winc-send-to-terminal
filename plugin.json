@@ -1,0 +1,156 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "categories": [
+    "ai",
+    "tools"
+  ],
+  "contributes": {
+    "keybindings": [
+      {
+        "command": "main:issakk.send-to-terminal.send-selection",
+        "key": "ctrl+alt+t",
+        "platforms": [
+          "windows",
+          "linux"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-selection",
+        "key": "alt+cmd+t",
+        "platforms": [
+          "macos"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-reference",
+        "key": "ctrl+alt+r",
+        "platforms": [
+          "windows",
+          "linux"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-reference",
+        "key": "alt+cmd+r",
+        "platforms": [
+          "macos"
+        ]
+      }
+    ],
+    "menus": [
+      {
+        "command": "main:issakk.send-to-terminal.send-selection",
+        "position": "end",
+        "title": "%menu.sendSelection%",
+        "where": [
+          "selection",
+          "editor"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-reference",
+        "position": "end",
+        "title": "%menu.sendReference%",
+        "where": [
+          "selection",
+          "editor"
+        ]
+      }
+    ],
+    "settings": [
+      {
+        "default": "raw",
+        "description": "%setting.selectionFormat.description%",
+        "key": "selectionFormat",
+        "optionLabels": [
+          "%setting.selectionFormat.raw%",
+          "%setting.selectionFormat.fenced%",
+          "%setting.selectionFormat.referenceAndCode%"
+        ],
+        "options": [
+          "raw",
+          "fenced",
+          "referenceAndCode"
+        ],
+        "title": "%setting.selectionFormat.title%",
+        "type": "choice"
+      },
+      {
+        "default": "at",
+        "description": "%setting.referenceFormat.description%",
+        "key": "referenceFormat",
+        "optionLabels": [
+          "%setting.referenceFormat.at%",
+          "%setting.referenceFormat.plain%"
+        ],
+        "options": [
+          "at",
+          "plain"
+        ],
+        "title": "%setting.referenceFormat.title%",
+        "type": "choice"
+      },
+      {
+        "default": "active",
+        "description": "%setting.targetTerminal.description%",
+        "key": "targetTerminal",
+        "optionLabels": [
+          "%setting.targetTerminal.active%",
+          "%setting.targetTerminal.pi%",
+          "%setting.targetTerminal.pick%"
+        ],
+        "options": [
+          "active",
+          "pi",
+          "pick"
+        ],
+        "title": "%setting.targetTerminal.title%",
+        "type": "choice"
+      },
+      {
+        "default": true,
+        "description": "%setting.showTerminal.description%",
+        "key": "showTerminal",
+        "title": "%setting.showTerminal.title%",
+        "type": "boolean"
+      }
+    ]
+  },
+  "description": "%plugin.description%",
+  "id": "issakk.send-to-terminal",
+  "license": "MIT",
+  "main": {
+    "command": "node ${plugin:dir}/main.js",
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ]
+  },
+  "manifestVersion": 1,
+  "name": "%plugin.name%",
+  "permissions": [
+    {
+      "kind": "file",
+      "scope": "all"
+    },
+    {
+      "args": [
+        "${plugin:dir}/main.js"
+      ],
+      "command": "node",
+      "kind": "process"
+    },
+    "terminals"
+  ],
+  "requires": [
+    {
+      "message": "%requires.node%",
+      "program": "node",
+      "url": "https://nodejs.org/en/download"
+    }
+  ],
+  "type": "code",
+  "version": "0.1.2",
+  "winc": ">=0.4.0"
+}
