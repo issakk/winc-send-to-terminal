@@ -310,7 +310,7 @@ async function scenario(name, settings, replies, action, check) {
 
   // 8. Send-file pastes the whole document, ignoring the selection.
   await scenario(
-    "send-file pastes the whole document",
+    "send-file pastes the path-only reference",
     {},
     {
       "winc/getEditor": EDITOR,
@@ -325,14 +325,14 @@ async function scenario(name, settings, replies, action, check) {
         (m) => m.method === "winc/pasteTerminalText",
         "paste",
       );
-      assert.strictEqual(paste.params.text, EDITOR.text.replace(/\n+$/, ""));
+      assert.strictEqual(paste.params.text, "@src/main.rs ");
     },
   );
 
   // 9. Send-file with referenceAndCode prefixes the whole-file reference.
   await scenario(
-    "send-file referenceAndCode prefixes @path#L1-Ln",
-    { selectionFormat: "referenceAndCode" },
+    "send-file plain format pastes the bare path",
+    { referenceFormat: "plain" },
     {
       "winc/getEditor": EDITOR,
       "winc/listTerminals": {
@@ -346,8 +346,7 @@ async function scenario(name, settings, replies, action, check) {
         (m) => m.method === "winc/pasteTerminalText",
         "paste",
       );
-      assert.ok(paste.params.text.startsWith("@src/main.rs#L1-L"));
-      assert.ok(paste.params.text.includes("```rust"));
+assert.strictEqual(paste.params.text, "src/main.rs ");
     },
   );
 

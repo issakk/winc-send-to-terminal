@@ -10,7 +10,7 @@
  *   send-selection  Paste the selected code (or the current line) into the
  *                   current terminal without pressing Enter.
  *   send-reference  Paste a file reference such as @src/main.rs#L42-L45
- *   send-file       Paste the whole current document
+ *   send-file       Paste a path-only reference to the current file
  *                   into the current terminal, for Pi / Claude Code style
  *                   agents running there.
  *
@@ -216,6 +216,10 @@ function relativePath(editor) {
 function reference(editor, firstLine, lastLine) {
   const path = relativePath(editor);
   if (!path) return null;
+  if (firstLine == null) {
+    // Whole-file reference without line numbers, e.g. @.gitlab-ci.yml
+    return setting("referenceFormat", "at") === "plain" ? path : `@${path}`;
+  }
   const range =
     firstLine === lastLine ? `${firstLine}` : `${firstLine}-${lastLine}`;
   if (setting("referenceFormat", "at") === "plain") {
@@ -242,22 +246,14 @@ function buildText(action, editor) {
   const lines = linesOf(text);
 
   if (action === "send-file") {
-    // The whole current document, following the same format setting as
-    // send-selection. Unsaved documents work too (no path needed unless
-    // the format asks for a reference).
-    if (!text.trim()) {
-      notify("当前文件是空的，没有发送。", true);
+    // The current file as a path-only reference, no line numbers:
+    // @.gitlab-ci.yml followed by a space for the prompt.
+    const ref = reference(editor, null, null);
+    if (ref === null) {
+      notify("当前文档还没有保存为文件，无法生成路径引用。", true);
       return null;
     }
-    const format = setting("selectionFormat", "raw");
-    if (format === "fenced") return fenced(text, editor.language);
-    if (format === "referenceAndCode") {
-      const lastLine = text.endsWith("\n") ? lines.length - 1 : lines.length;
-      const ref = reference(editor, 1, Math.max(1, lastLine));
-      const body = fenced(text, editor.language);
-      return ref ? `${ref}\n${body}` : body;
-    }
-    return text.replace(/\n+$/, "");
+    return ref + " ";
   }
 
   const selections = (editor.selections || []).map(normalize);

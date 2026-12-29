@@ -10,7 +10,7 @@ Unlike Winc's built-in “Terminal: Run Selected Code”, which sends and execut
 
 - **Send Selected Code to Terminal (No Enter)** — `Ctrl+Alt+T` (`⌥⌘T` on macOS), or the editor/selection context menu. With no selection it sends the current line; multiple selections are sent together.
 - **Send File Reference to Terminal** — `Ctrl+Alt+R` (`⌥⌘R` on macOS), or the context menu. Pastes a relative reference such as `@src/main.rs#L42-L45` followed by a space, ready for your prompt.
-- **Send Current File to Terminal (No Enter)** — `Ctrl+Alt+Shift+T` (`⌥⌘⇧T` on macOS), or the context menu. Pastes the whole current document, unsaved buffers included, in the format chosen by the code-format setting. Files over 64 KiB are refused with a hint to send a reference instead.
+- **Send Current File Path to Terminal** — `Ctrl+Alt+Shift+T` (`⌥⌘⇧T` on macOS), or the context menu. Pastes a path-only reference with no line numbers, such as `@.gitlab-ci.yml ` (trailing space included), following the reference-format setting.
 - Switches focus to the terminal after sending (can be turned off).
 - Never touches the system clipboard.
 - Uses the terminal's own paste semantics (bracketed paste). Winc refuses multi-line pastes into programs without bracketed paste, so code can never run line by line by accident in a plain shell.

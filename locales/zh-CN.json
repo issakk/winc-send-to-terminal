@@ -1,8 +1,8 @@
 {
-  "menu.sendFile": "发送当前文件到终端（不执行）",
+  "menu.sendFile": "发送当前文件路径到终端",
   "menu.sendReference": "发送文件引用到终端",
   "menu.sendSelection": "发送选中代码到终端（不执行）",
-  "plugin.description": "把选中的代码、当前文件或文件引用粘贴到当前终端（不回车），方便发给终端里运行的 Pi 等编码代理当输入草稿。",
+  "plugin.description": "把选中的代码、文件引用或当前文件路径粘贴到当前终端（不回车），方便发给终端里运行的 Pi 等编码代理当输入草稿。",
   "plugin.name": "发送到终端",
   "requires.node": "这个插件的主进程需要 Node.js（运行 Pi 时通常已经装好）。",
   "setting.referenceFormat.at": "@路径#L起始行-L结束行",

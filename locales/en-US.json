@@ -1,8 +1,8 @@
 {
-  "menu.sendFile": "Send Current File to Terminal (No Enter)",
+  "menu.sendFile": "Send Current File Path to Terminal",
   "menu.sendReference": "Send File Reference to Terminal",
   "menu.sendSelection": "Send Selected Code to Terminal (No Enter)",
-  "plugin.description": "Paste the selected code, the current file, or a file reference into the current terminal without pressing Enter, as an input draft for Pi or another coding agent running there.",
+  "plugin.description": "Paste the selected code, a file reference, or the current file path into the current terminal without pressing Enter, as an input draft for Pi or another coding agent running there.",
   "plugin.name": "Send to Terminal",
   "requires.node": "This plugin's main process needs Node.js (usually already installed if you run Pi).",
   "setting.referenceFormat.at": "@path#Lstart-Lend",
