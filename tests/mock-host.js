@@ -308,6 +308,49 @@ async function scenario(name, settings, replies, action, check) {
     },
   );
 
+  // 8. Send-file pastes the whole document, ignoring the selection.
+  await scenario(
+    "send-file pastes the whole document",
+    {},
+    {
+      "winc/getEditor": EDITOR,
+      "winc/listTerminals": {
+        terminals: [{ tab: 11, title: "pi", active: true, process: "pi" }],
+      },
+      "winc/pasteTerminalText": {},
+    },
+    "send-file",
+    async (host) => {
+      const paste = await host.waitFor(
+        (m) => m.method === "winc/pasteTerminalText",
+        "paste",
+      );
+      assert.strictEqual(paste.params.text, EDITOR.text.replace(/\n+$/, ""));
+    },
+  );
+
+  // 9. Send-file with referenceAndCode prefixes the whole-file reference.
+  await scenario(
+    "send-file referenceAndCode prefixes @path#L1-Ln",
+    { selectionFormat: "referenceAndCode" },
+    {
+      "winc/getEditor": EDITOR,
+      "winc/listTerminals": {
+        terminals: [{ tab: 11, title: "pi", active: true, process: "pi" }],
+      },
+      "winc/pasteTerminalText": {},
+    },
+    "send-file",
+    async (host) => {
+      const paste = await host.waitFor(
+        (m) => m.method === "winc/pasteTerminalText",
+        "paste",
+      );
+      assert.ok(paste.params.text.startsWith("@src/main.rs#L1-L"));
+      assert.ok(paste.params.text.includes("```rust"));
+    },
+  );
+
   console.log("all scenarios passed");
 })().catch((error) => {
   console.error(error);

@@ -10,6 +10,7 @@
  *   send-selection  Paste the selected code (or the current line) into the
  *                   current terminal without pressing Enter.
  *   send-reference  Paste a file reference such as @src/main.rs#L42-L45
+ *   send-file       Paste the whole current document
  *                   into the current terminal, for Pi / Claude Code style
  *                   agents running there.
  *
@@ -118,7 +119,9 @@ function handle(message) {
       state.workspacePath = placePath(params);
       break;
     case "winc/action":
-      if (params.action === "send-selection" || params.action === "send-reference") {
+      if (params.action === "send-selection" ||
+        params.action === "send-reference" ||
+        params.action === "send-file") {
         const action = params.action;
         state.queue = state.queue.then(() => run(action)).catch(() => {});
       }
@@ -235,13 +238,33 @@ function fenced(code, language) {
 
 /** The text to paste for one action, or null after telling the user why not. */
 function buildText(action, editor) {
+  const text = editor.text || "";
+  const lines = linesOf(text);
+
+  if (action === "send-file") {
+    // The whole current document, following the same format setting as
+    // send-selection. Unsaved documents work too (no path needed unless
+    // the format asks for a reference).
+    if (!text.trim()) {
+      notify("当前文件是空的，没有发送。", true);
+      return null;
+    }
+    const format = setting("selectionFormat", "raw");
+    if (format === "fenced") return fenced(text, editor.language);
+    if (format === "referenceAndCode") {
+      const lastLine = text.endsWith("\n") ? lines.length - 1 : lines.length;
+      const ref = reference(editor, 1, Math.max(1, lastLine));
+      const body = fenced(text, editor.language);
+      return ref ? `${ref}\n${body}` : body;
+    }
+    return text.replace(/\n+$/, "");
+  }
+
   const selections = (editor.selections || []).map(normalize);
   if (selections.length === 0) {
     notify("没有可发送的内容：当前文档没有光标位置。", true);
     return null;
   }
-  const text = editor.text || "";
-  const lines = linesOf(text);
 
   if (action === "send-reference") {
     const refs = selections.map((sel) =>
@@ -327,7 +350,7 @@ async function run(action) {
     const bytes = Buffer.byteLength(text, "utf8");
     if (bytes > MAX_PASTE_BYTES) {
       notify(
-        `选中的内容有 ${Math.ceil(bytes / 1024)} KiB，超过终端粘贴的 64 KiB 上限，没有发送。可以改用「发送文件引用到终端」。`,
+        `要发送的内容有 ${Math.ceil(bytes / 1024)} KiB，超过终端粘贴的 64 KiB 上限，没有发送。可以改用「发送文件引用到终端」，让代理自己读文件。`,
         true,
       );
       return;

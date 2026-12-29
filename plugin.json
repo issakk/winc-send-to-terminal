@@ -35,6 +35,21 @@
         "platforms": [
           "macos"
         ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-file",
+        "key": "ctrl+alt+shift+t",
+        "platforms": [
+          "windows",
+          "linux"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-file",
+        "key": "alt+cmd+shift+t",
+        "platforms": [
+          "macos"
+        ]
       }
     ],
     "menus": [
@@ -51,6 +66,15 @@
         "command": "main:issakk.send-to-terminal.send-reference",
         "position": "end",
         "title": "%menu.sendReference%",
+        "where": [
+          "selection",
+          "editor"
+        ]
+      },
+      {
+        "command": "main:issakk.send-to-terminal.send-file",
+        "position": "end",
+        "title": "%menu.sendFile%",
         "where": [
           "selection",
           "editor"
@@ -151,6 +175,6 @@
     }
   ],
   "type": "code",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "winc": ">=0.4.0"
 }
