@@ -1,46 +1,48 @@
-# Send to Terminal
+# 发送到终端（Send to Terminal）
 
-A Winc code plugin that pastes the selected code into the current terminal **without pressing Enter**, so it lands in the input draft of Pi or another coding agent running there. Edit it, then submit it yourself.
+[English](README.en.md)
 
-Unlike Winc's built-in “Terminal: Run Selected Code”, which sends and executes, this plugin only pastes.
+Winc 代码插件：把选中的代码粘贴到当前终端，**不回车、不执行**，方便发给终端里运行的 Pi 等编码代理当输入草稿，改完再自己回车提交。
 
-## Features
+与 Winc 内置「终端：运行选中的代码」的区别：内置命令会发送并执行；本插件只粘贴。
 
-- **Send Selected Code to Terminal (No Enter)** — `Ctrl+Alt+T` (`⌥⌘T` on macOS), or the editor/selection context menu. With no selection it sends the current line; multiple selections are sent together.
-- **Send File Reference to Terminal** — `Ctrl+Alt+R` (`⌥⌘R` on macOS), or the context menu. Pastes a relative reference such as `@src/main.rs#L42-L45` followed by a space, ready for your prompt.
-- Switches focus to the terminal after sending (can be turned off).
-- Never touches the system clipboard.
-- Uses the terminal's own paste semantics (bracketed paste). Winc refuses multi-line pastes into programs without bracketed paste, so code can never run line by line by accident in a plain shell.
+## 功能
 
-## Settings
+- **发送选中代码到终端（不执行）**：`Ctrl+Alt+T`（macOS `⌥⌘T`），或编辑器/选区右键菜单。没有选区时发送光标所在整行；多选区会一起发送。
+- **发送文件引用到终端**：`Ctrl+Alt+R`（macOS `⌥⌘R`），或右键菜单。粘贴形如 `@src/main.rs#L42-L45` 的引用（相对路径），后面带一个空格，可以接着打提示词。
+- 发送后默认切换到终端并聚焦，方便继续输入。
+- 不经过系统剪贴板，不会覆盖你复制的东西。
+- 粘贴走终端自身的粘贴语义（bracketed paste）。如果终端里的程序没开 bracketed paste，Winc 会拒绝多行粘贴，避免代码被逐行当命令执行——所以往普通 shell 里发多行代码会被拦下，往 Pi 这类 TUI 里发没问题。
 
-Under Settings → Plugins → Send to Terminal:
+## 设置
 
-- **Code format**: raw code / Markdown code block / file reference + code block.
-- **Reference format**: `@path#Lstart-Lend` / `path:start-end`.
-- **Target terminal**: currently selected tab (default) / prefer the terminal running Pi / ask every time.
-- **Switch to the terminal after sending**: on by default.
+在「设置 → 插件 → 发送到终端」里调整：
 
-Shortcuts can be rebound under Settings → Shortcuts.
+- **发送代码的格式**：原始代码 / Markdown 代码块 / 文件引用 + 代码块（默认原始代码）。
+- **文件引用的格式**：`@路径#L起始行-L结束行` / `路径:起始行-结束行`。
+- **发送到哪个终端**：当前选中的终端标签（默认）/ 优先找运行 Pi 的终端 / 每次让我选。只有一个终端时直接发送。
+- **发送后切换到终端**：默认开启。
 
-## Requirements
+快捷键可以在「设置 → 快捷键」里改。
 
-- Winc 0.4.0 or later (code plugins, `winc/listTerminals`, `winc/pasteTerminalText`).
-- Node.js on `PATH` (the main process is `main.js`; machines that run Pi usually have it).
-- On first enable, approve the permissions: running `node main.js`, seeing/pasting into terminals (`terminals`), and file access. Winc gates reading the current document (`winc/getEditor`) behind the file permission; without it the request is denied. The scope is all files so documents outside the workspace and unsaved buffers work too, but the plugin only reads the current document when you trigger an action and never writes files.
+## 要求
 
-## Install
+- Winc 0.4.0 或更高（代码插件与 `winc/listTerminals`、`winc/pasteTerminalText` 接口）。
+- Node.js 在 `PATH` 上（插件主进程是 `main.js`；能跑 Pi 的机器通常已经装好）。
+- 首次启用时批准权限：运行 `node main.js`、查看并粘贴到终端（`terminals`），以及文件读取。Winc 把「读取当前文档选区」（`winc/getEditor`）放在文件权限之后，没有它会报「插件没有执行此请求的权限」；为了让工作区外的文件和未保存文档也能发送，这里申请的是全部文件范围，但插件只在你触发动作时读取当前文档，绝不写入任何文件。
 
-- **Git**: Settings → Plugins → Add Plugin, enter `https://github.com/issakk/winc-send-to-terminal`.
-- **ZIP**: Settings → Plugins → Add Plugin → choose a release ZIP archive.
-- **Development folder**: unzip, then Settings → Plugins → Add Plugin → Load Development Plugin, and pick this folder. Edits apply live.
+## 安装
 
-## Limits
+- **Git**：「设置 → 插件 → 添加插件」，填仓库地址 `https://github.com/issakk/winc-send-to-terminal`。
+- **ZIP**：「设置 → 插件 → 添加插件 → 选择 ZIP 压缩包」，选发布包 ZIP。
+- **开发目录**：解压后在「设置 → 插件 → 添加插件 → 加载开发插件」里选本目录，改完代码实时生效。
 
-- 64 KiB per paste (Winc API limit); larger selections are refused with a hint to send a reference instead.
-- A terminal must already be open in the window; the plugin never opens one itself, so code cannot land in the wrong session.
-- Unsaved documents have no path, so references are unavailable for them (sending the code still works).
+## 限制
 
-## Data
+- 单次粘贴上限 64 KiB（Winc 接口限制），超限会提示并建议改发文件引用。
+- 当前窗口必须已经打开终端；插件不会自己新开终端，以免把代码发给错误的会话。
+- 未保存的新文档没有路径，文件引用功能不可用（发送代码本身不受影响）。
 
-The plugin reads the current document's selection, lists the window's terminals, and pastes into the chosen one, only when you trigger an action. It stores nothing, makes no network requests, and sends nothing to other services.
+## 数据说明
+
+插件只在你触发动作时读取当前文档的选区、列出窗口中的终端并向选中的终端粘贴文本。不保存任何数据，不联网，不向其他服务发送内容。
