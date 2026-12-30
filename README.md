@@ -1,49 +1,7 @@
-# 发送到终端（Send to Terminal）
+# winc-send-to-terminal
 
-[English](README.en.md)
+Winc 代码插件「发送到终端 / Send to Terminal」的源码仓库：把选中的代码、文件引用或当前文件路径粘贴到当前终端，不回车、不执行，方便发给终端里的 Pi 等编码代理当输入草稿。
 
-Winc 代码插件：把选中的代码粘贴到当前终端，**不回车、不执行**，方便发给终端里运行的 Pi 等编码代理当输入草稿，改完再自己回车提交。
-
-与 Winc 内置「终端：运行选中的代码」的区别：内置命令会发送并执行；本插件只粘贴。
-
-## 功能
-
-- **发送选中代码到终端（不执行）**：`Ctrl+Alt+T`（macOS `⌥⌘T`），或编辑器/选区右键菜单。没有选区时发送光标所在整行；多选区会一起发送。
-- **发送文件引用到终端**：`Ctrl+Alt+R`（macOS `⌥⌘R`），或右键菜单。粘贴形如 `@src/main.rs#L42-L45` 的引用（相对路径），后面带一个空格，可以接着打提示词。
-- **发送当前文件路径到终端**：`Ctrl+Alt+Shift+T`（macOS `⌥⌘⇧T`），或右键菜单。只粘贴路径引用、不带行号，形如 `@.gitlab-ci.yml `（末尾带空格），格式跟随「文件引用的格式」设置。
-- 发送后默认切换到终端并聚焦，方便继续输入。
-- 不经过系统剪贴板，不会覆盖你复制的东西。
-- 粘贴走终端自身的粘贴语义（bracketed paste）。如果终端里的程序没开 bracketed paste，Winc 会拒绝多行粘贴，避免代码被逐行当命令执行——所以往普通 shell 里发多行代码会被拦下，往 Pi 这类 TUI 里发没问题。
-
-## 设置
-
-在「设置 → 插件 → 发送到终端」里调整：
-
-- **发送代码的格式**：原始代码 / Markdown 代码块 / 文件引用 + 代码块（默认原始代码）。
-- **文件引用的格式**：`@路径#L起始行-L结束行` / `路径:起始行-结束行`。
-- **发送到哪个终端**：当前选中的终端标签（默认）/ 优先找运行 Pi 的终端 / 每次让我选。只有一个终端时直接发送。
-- **发送后切换到终端**：默认开启。
-
-快捷键可以在「设置 → 快捷键」里改。
-
-## 要求
-
-- Winc 0.4.0 或更高（代码插件与 `winc/listTerminals`、`winc/pasteTerminalText` 接口）。
-- Node.js 在 `PATH` 上（插件主进程是 `main.js`；能跑 Pi 的机器通常已经装好）。
-- 首次启用时批准权限：运行 `node main.js`、查看并粘贴到终端（`terminals`），以及文件读取。Winc 把「读取当前文档选区」（`winc/getEditor`）放在文件权限之后，没有它会报「插件没有执行此请求的权限」；为了让工作区外的文件和未保存文档也能发送，这里申请的是全部文件范围，但插件只在你触发动作时读取当前文档，绝不写入任何文件。
-
-## 安装
-
-- **Git**：「设置 → 插件 → 添加插件」，填仓库地址 `https://github.com/issakk/winc-send-to-terminal`。
-- **ZIP**：「设置 → 插件 → 添加插件 → 选择 ZIP 压缩包」，选发布包 ZIP。
-- **开发目录**：解压后在「设置 → 插件 → 添加插件 → 加载开发插件」里选本目录，改完代码实时生效。
-
-## 限制
-
-- 单次粘贴上限 64 KiB（Winc 接口限制），超限会提示并建议改发文件引用。
-- 当前窗口必须已经打开终端；插件不会自己新开终端，以免把代码发给错误的会话。
-- 未保存的新文档没有路径，文件引用功能不可用（发送代码本身不受影响）。
-
-## 数据说明
-
-插件只在你触发动作时读取当前文档的选区、列出窗口中的终端并向选中的终端粘贴文本。不保存任何数据，不联网，不向其他服务发送内容。
+- 插件本体在 [`plugins/send-to-terminal/`](plugins/send-to-terminal/)，说明见其 [README](plugins/send-to-terminal/README.md)。
+- 已上架官方 Winc Registry（`issakk.send-to-terminal`），在 Winc 插件市场搜索安装（社区代码插件需高于 0.4.0 的 Winc）；也可以用 Git 地址安装并选择 `plugins/send-to-terminal` 目录。
+- 开发：`node tests/mock-host.js` 跑模拟宿主测试。发版：改 `plugins/send-to-terminal/plugin.json` 版本号后运行 `python3 scripts/package.py --update-manifest` 更新 `main.binaries` 摘要，推到 `main` 后 GitHub Actions 自动测试、打包六个平台包并创建对应版本的 GitHub Release，再向 Winc Registry 提更新 PR。

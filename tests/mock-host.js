@@ -4,7 +4,7 @@ const { spawn } = require("child_process");
 const path = require("path");
 const assert = require("assert");
 
-const MAIN = path.join(__dirname, "..", "main.js");
+const MAIN = path.join(__dirname, "..", "plugins", "send-to-terminal", "main.js");
 
 function frame(message) {
   const body = Buffer.from(JSON.stringify(message), "utf8");

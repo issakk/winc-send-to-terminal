@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- 按 Winc Registry 发布规范重组仓库：插件移到 `plugins/send-to-terminal/`，主程序改为分平台预编译包（`main.binaries`，六个平台内容同为 `main.js`，由 GitHub Actions 确定性打包并发布到 GitHub Release），Winc 从市场安装时下载并校验摘要后解压到 `.winc-bin/` 运行。功能不变。
+
 ## 0.1.0
 
 - 发送选中代码到当前终端（不回车）：`Ctrl+Alt+T` / 右键菜单；无选区时发送当前行，支持多选区。

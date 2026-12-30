@@ -34,7 +34,8 @@ Winc 代码插件：把选中的代码粘贴到当前终端，**不回车、不�
 
 ## 安装
 
-- **Git**：「设置 → 插件 → 添加插件」，填仓库地址 `https://github.com/issakk/winc-send-to-terminal`。
+- **插件市场**（推荐）：在 Winc 插件市场搜索「发送到终端」安装（社区代码插件需高于 0.4.0 的 Winc）。
+- **Git**：「设置 → 插件 → 添加插件」，填仓库地址 `https://github.com/issakk/winc-send-to-terminal`，选择 `plugins/send-to-terminal` 目录。
 - **ZIP**：「设置 → 插件 → 添加插件 → 选择 ZIP 压缩包」，选发布包 ZIP。
 - **开发目录**：解压后在「设置 → 插件 → 添加插件 → 加载开发插件」里选本目录，改完代码实时生效。
 

@@ -34,7 +34,8 @@ Shortcuts can be rebound under Settings → Shortcuts.
 
 ## Install
 
-- **Git**: Settings → Plugins → Add Plugin, enter `https://github.com/issakk/winc-send-to-terminal`.
+- **Plugin marketplace** (recommended): search for “Send to Terminal” in the Winc plugin marketplace (community code plugins need a Winc version later than 0.4.0).
+- **Git**: Settings → Plugins → Add Plugin, enter `https://github.com/issakk/winc-send-to-terminal` and select the `plugins/send-to-terminal` directory.
 - **ZIP**: Settings → Plugins → Add Plugin → choose a release ZIP archive.
 - **Development folder**: unzip, then Settings → Plugins → Add Plugin → Load Development Plugin, and pick this folder. Edits apply live.
 
