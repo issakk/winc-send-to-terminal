@@ -25,11 +25,61 @@ const MAX_PASTE_BYTES = 64 * 1024; // winc/pasteTerminalText limit
 
 const state = {
   settings: {},
+  locale: "zh-CN",
   workspacePath: null, // folder of the window, for relative references
   nextId: 1,
   pending: new Map(), // request id -> { resolve, reject }
   queue: Promise.resolve(), // actions run one at a time, in arrival order
 };
+
+// ---------------------------------------------------------------------------
+// Messages, in the language Winc's interface uses (winc/initialize locale)
+// ---------------------------------------------------------------------------
+
+const STRINGS = {
+  zh: {
+    unsaved: "当前文档还没有保存为文件，无法生成路径引用。",
+    noCursor: "没有可发送的内容：当前文档没有光标位置。",
+    emptySelection: "选中的内容是空的，没有发送。",
+    pickTitle: "发送到哪个终端？",
+    noDocument: "当前没有打开的文本文档。",
+    tooLarge: (kib) =>
+      `要发送的内容有 ${kib} KiB，超过终端粘贴的 64 KiB 上限，没有发送。可以改用「发送文件引用到终端」，让代理自己读文件。`,
+    noTerminal: "当前窗口没有打开的终端。先打开一个终端（例如运行 Pi），再发送。",
+    sent: "已发送到终端（未回车）。",
+    failed: (message, hint) => `发送到终端失败：${message}${hint}`,
+    permissionHint:
+      "请在「设置 → 插件 → 发送到终端」的权限列表里，确认相关权限都已打开（文件读取、查看终端并粘贴）。",
+    stageRejected: (stage, message) => `${stage}时被拒绝：${message}`,
+    readDocument: "读取当前文档",
+    listTerminals: "列出终端",
+    pasteTerminal: "粘贴到终端",
+  },
+  en: {
+    unsaved: "The current document has not been saved to a file yet, so no path reference can be made.",
+    noCursor: "Nothing to send: the current document has no cursor position.",
+    emptySelection: "The selection is empty; nothing was sent.",
+    pickTitle: "Send to which terminal?",
+    noDocument: "No text document is open.",
+    tooLarge: (kib) =>
+      `The text to send is ${kib} KiB, over the 64 KiB terminal paste limit; nothing was sent. Try "Send File Reference to Terminal" and let the agent read the file itself.`,
+    noTerminal: "No terminal is open in this window. Open one first (for example running Pi), then send.",
+    sent: "Sent to the terminal (Enter not pressed).",
+    failed: (message, hint) => `Send to Terminal failed: ${message}${hint}`,
+    permissionHint:
+      " In Settings → Plugins → Send to Terminal, check that the permissions are all on (file reading, viewing terminals and pasting).",
+    stageRejected: (stage, message) => `${stage} was refused: ${message}`,
+    readDocument: "Reading the current document",
+    listTerminals: "Listing terminals",
+    pasteTerminal: "Pasting into the terminal",
+  },
+};
+
+function t(key, ...args) {
+  const table = /^zh/i.test(state.locale || "") ? STRINGS.zh : STRINGS.en;
+  const value = table[key];
+  return typeof value === "function" ? value(...args) : value;
+}
 
 // ---------------------------------------------------------------------------
 // Transport
@@ -53,7 +103,7 @@ function request(method, params, stage) {
     state.pending.set(id, {
       resolve,
       reject: (error) => {
-        if (stage) error.message = `${stage}时被拒绝：${error.message}`;
+        if (stage) error.message = t("stageRejected", t(stage), error.message);
         reject(error);
       },
     });
@@ -110,6 +160,7 @@ function handle(message) {
   switch (message.method) {
     case "winc/initialize":
       state.settings = params.settings || {};
+      if (typeof params.locale === "string") state.locale = params.locale;
       state.workspacePath = placePath(params.workspace);
       break;
     case "winc/settingsChanged":
@@ -250,7 +301,7 @@ function buildText(action, editor) {
     // @.gitlab-ci.yml followed by a space for the prompt.
     const ref = reference(editor, null, null);
     if (ref === null) {
-      notify("当前文档还没有保存为文件，无法生成路径引用。", true);
+      notify(t("unsaved"), true);
       return null;
     }
     return ref + " ";
@@ -258,7 +309,7 @@ function buildText(action, editor) {
 
   const selections = (editor.selections || []).map(normalize);
   if (selections.length === 0) {
-    notify("没有可发送的内容：当前文档没有光标位置。", true);
+    notify(t("noCursor"), true);
     return null;
   }
 
@@ -267,7 +318,7 @@ function buildText(action, editor) {
       reference(editor, sel.firstLine, sel.lastLine),
     );
     if (refs.some((ref) => ref === null)) {
-      notify("当前文档还没有保存为文件，无法生成路径引用。", true);
+      notify(t("unsaved"), true);
       return null;
     }
     // A trailing space lets the user keep typing the prompt right away.
@@ -291,7 +342,7 @@ function buildText(action, editor) {
   });
   const joined = blocks.join("\n\n").replace(/\n+$/, "");
   if (!joined.trim()) {
-    notify("选中的内容是空的，没有发送。", true);
+    notify(t("emptySelection"), true);
     return null;
   }
   return joined;
@@ -326,7 +377,7 @@ async function chooseTerminal(terminals) {
   }));
   const selected = terminals.findIndex((terminal) => terminal.active);
   const reply = await request("winc/showPick", {
-    title: "发送到哪个终端？",
+    title: t("pickTitle"),
     items,
     selected: selected === -1 ? null : selected,
   });
@@ -336,25 +387,22 @@ async function chooseTerminal(terminals) {
 
 async function run(action) {
   try {
-    const editor = await request("winc/getEditor", {}, "读取当前文档");
+    const editor = await request("winc/getEditor", {}, "readDocument");
     if (!editor) {
-      notify("当前没有打开的文本文档。", true);
+      notify(t("noDocument"), true);
       return;
     }
     const text = buildText(action, editor);
     if (text === null) return;
     const bytes = Buffer.byteLength(text, "utf8");
     if (bytes > MAX_PASTE_BYTES) {
-      notify(
-        `要发送的内容有 ${Math.ceil(bytes / 1024)} KiB，超过终端粘贴的 64 KiB 上限，没有发送。可以改用「发送文件引用到终端」，让代理自己读文件。`,
-        true,
-      );
+      notify(t("tooLarge", Math.ceil(bytes / 1024)), true);
       return;
     }
-    const reply = await request("winc/listTerminals", {}, "列出终端");
+    const reply = await request("winc/listTerminals", {}, "listTerminals");
     const terminals = (reply && reply.terminals) || [];
     if (terminals.length === 0) {
-      notify("当前窗口没有打开的终端。先打开一个终端（例如运行 Pi），再发送。", true);
+      notify(t("noTerminal"), true);
       return;
     }
     const terminal = await chooseTerminal(terminals);
@@ -363,14 +411,12 @@ async function run(action) {
     await request(
       "winc/pasteTerminalText",
       { tab: terminal.tab, text, show },
-      "粘贴到终端",
+      "pasteTerminal",
     );
-    if (!show) notify("已发送到终端（未回车）。");
+    if (!show) notify(t("sent"));
   } catch (error) {
     const message = String((error && error.message) || error);
-    const hint = /权限|permission/i.test(message)
-      ? "请在「设置 → 插件 → 发送到终端」的权限列表里，确认相关权限都已打开（文件读取、查看终端并粘贴）。"
-      : "";
-    notify(`发送到终端失败：${message}${hint}`, true);
+    const hint = /权限|permission/i.test(message) ? t("permissionHint") : "";
+    notify(t("failed", message, hint), true);
   }
 }

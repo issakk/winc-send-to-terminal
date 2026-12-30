@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- 提示文案（选择终端标题、通知与报错）按 Winc 界面语言切换中英文（读 `winc/initialize` 的 `locale`），英文界面不再显示中文。感谢 Winc Registry 维护者 Niox1337 的建议。
+
 ## 0.3.0
 
 - 按 Winc Registry 发布规范重组仓库：插件移到 `plugins/send-to-terminal/`，主程序改为分平台预编译包（`main.binaries`，六个平台内容同为 `main.js`，由 GitHub Actions 确定性打包并发布到 GitHub Release），Winc 从市场安装时下载并校验摘要后解压到 `.winc-bin/` 运行。功能不变。

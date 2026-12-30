@@ -102,10 +102,11 @@ const EDITOR = {
   ],
 };
 
-async function scenario(name, settings, replies, action, check) {
+async function scenario(name, settings, replies, action, check, locale) {
   const host = new Host(replies);
   host.notify("winc/initialize", {
     settings,
+    locale: locale || "zh-CN",
     workspace: { path: "C:\\work\\proj" },
   });
   host.notify("winc/action", { action });
@@ -348,6 +349,25 @@ async function scenario(name, settings, replies, action, check) {
       );
 assert.strictEqual(paste.params.text, "src/main.rs ");
     },
+  );
+
+  // 10. English interface: notifications follow the initialize locale.
+  await scenario(
+    "english locale gets english messages",
+    {},
+    {
+      "winc/getEditor": EDITOR,
+      "winc/listTerminals": { terminals: [] },
+    },
+    "send-selection",
+    async (host) => {
+      const note = await host.waitFor(
+        (m) => m.method === "winc/notify",
+        "notify",
+      );
+      assert.match(note.params.message, /No terminal is open/);
+    },
+    "en-US",
   );
 
   console.log("all scenarios passed");
